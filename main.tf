@@ -20,5 +20,15 @@ resource "azurerm_app_service_certificate" "app_service_certificates" {
   password            = each.value.password != null ? each.value.password : try(data.azurerm_key_vault_secret.password[each.key].value, null)
   pfx_blob            = each.value.pfx_blob != null ? each.value.pfx_blob : try(data.azurerm_key_vault_secret.pfx_blob[each.key].value, null)
   tags                = each.value.tags
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

@@ -10,12 +10,17 @@ Optional:
     - key_vault_id
     - key_vault_secret_id
     - password
-    - password_key_vault_id (alternative to password - read from Key Vault instead)
-    - password_key_vault_secret_name (alternative to password - read from Key Vault instead)
+    - password_key_vault_id (with password_key_vault_secret_name, reads password from Key Vault instead)
+    - password_key_vault_secret_name (with password_key_vault_id, reads password from Key Vault instead)
     - pfx_blob
-    - pfx_blob_key_vault_id (alternative to pfx_blob - read from Key Vault instead)
-    - pfx_blob_key_vault_secret_name (alternative to pfx_blob - read from Key Vault instead)
+    - pfx_blob_key_vault_id (with pfx_blob_key_vault_secret_name, reads pfx_blob from Key Vault instead)
+    - pfx_blob_key_vault_secret_name (with pfx_blob_key_vault_id, reads pfx_blob from Key Vault instead)
     - tags
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -32,6 +37,12 @@ EOT
     pfx_blob_key_vault_id          = optional(string)
     pfx_blob_key_vault_secret_name = optional(string)
     tags                           = optional(map(string))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
