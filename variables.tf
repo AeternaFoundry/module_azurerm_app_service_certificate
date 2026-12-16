@@ -47,7 +47,31 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.app_service_certificates : (
+        (v.password_key_vault_id == null) == (v.password_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both password_key_vault_id and password_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_service_certificates : (
+        (v.pfx_blob_key_vault_id == null) == (v.pfx_blob_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both pfx_blob_key_vault_id and pfx_blob_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_service_certificates : (
         length(v.name) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_service_certificates : (
+        length(trimspace(v.location)) > 0
       )
     ])
     error_message = "must not be empty"
@@ -95,11 +119,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.app_service_certificates : (
+        v.key_vault_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.key_vault_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_service_certificates : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
